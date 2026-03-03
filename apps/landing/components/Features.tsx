@@ -1,74 +1,134 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { CheckCircle2 } from "lucide-react";
+import { Plug, BrainCircuit, ShieldCheck, Zap, Activity, BarChart } from "lucide-react";
 
 export function Features() {
-    const points = [
-        "Transparência total: explica sempre o porquê de cada decisão.",
-        "Otimização simultânea de solar, bateria, veículo e tarifas.",
-        "Respeito absoluto pelas regras e limites que definires.",
-        "Ação 100% invisível em background a maximizar a tua poupança."
-    ];
-
     return (
-        <section className="py-24 bg-slate-900 text-white overflow-hidden relative">
-            {/* Decorative gradient orb */}
-            <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[hsl(32,95%,54%)]/20 rounded-full blur-[100px] opacity-50 translate-x-1/2 -translate-y-1/2" />
+        <section id="funcionalidades" className="bg-white py-24 sm:py-32">
+            <div className="mx-auto max-w-7xl px-6 lg:px-8">
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                <div className="grid lg:grid-cols-2 gap-16 items-center">
-                    <motion.div
-                        initial={{ opacity: 0, x: -30 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                    >
-                        <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">
-                            Um motor diferente.
-                        </h2>
-                        <p className="text-slate-400 text-lg mb-8 leading-relaxed max-w-lg">
-                            O SolarPilot toma decisões transparentes e configuráveis, 100% focadas em maximizar a tua poupança.
-                        </p>
-
-                        <div className="space-y-6">
-                            {points.map((point, i) => (
-                                <div key={i} className="flex items-start gap-4">
-                                    <CheckCircle2 className="w-6 h-6 text-[hsl(32,95%,54%)] shrink-0 mt-0.5" />
-                                    <span className="text-slate-300 text-lg leading-relaxed">{point}</span>
-                                </div>
-                            ))}
-                        </div>
-                    </motion.div>
-
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        whileInView={{ opacity: 1, scale: 1 }}
-                        viewport={{ once: true }}
-                        className="relative"
-                    >
-                        <div className="glass-card bg-slate-800/50 border-slate-700 p-8 rounded-3xl relative z-10" style={{ background: "rgba(30,41,59,0.5)", border: "1px solid rgb(51,65,85)" }}>
-                            <div className="flex items-center gap-4 mb-6">
-                                <div className="w-12 h-12 rounded-full bg-[hsl(32,95%,54%)]/20 flex items-center justify-center">
-                                    <span className="text-2xl">🤖</span>
-                                </div>
-                                <div>
-                                    <h4 className="font-bold">Log do Motor Algorítmico</h4>
-                                    <p className="text-sm text-slate-400">Última execução: há 2 mins</p>
-                                </div>
-                            </div>
-                            <div className="bg-slate-900 rounded-xl p-5 border border-slate-700 shadow-inner">
-                                <p className="text-slate-300 text-sm leading-relaxed mb-4">
-                                    &ldquo;Decidi <strong className="text-white">vender o excedente</strong> agora em vez de armazenar, porque o preço na rede está a 0.15€/kWh (pico do dia) e prevejo sol abundante para recarregar a bateria amanhã de manhã.&rdquo;
-                                </p>
-                                <div className="flex gap-2">
-                                    <span className="px-2 py-1 bg-slate-800 rounded text-xs font-medium text-green-400 border border-slate-700">Ação Tomada</span>
-                                    <span className="px-2 py-1 bg-slate-800 rounded text-xs font-medium text-slate-400 border border-slate-700">Modo Autónomo</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="absolute -inset-4 border border-slate-700 rounded-[2.5rem] -z-10 bg-slate-800/20" />
-                    </motion.div>
+                {/* Cabeçalho */}
+                <div className="mx-auto max-w-2xl text-center">
+                    {/* Eyebrow: DM Sans, pequeno, uppercase, laranja */}
+                    <p className="text-xs font-sans font-semibold uppercase tracking-widest text-[hsl(32,95%,54%)]">
+                        Porquê o SolarPilot?
+                    </p>
+                    {/* H2: Plus Jakarta Sans 700 via CSS global */}
+                    <h2 className="mt-4 text-3xl text-zinc-900 sm:text-4xl">
+                        Inteligência Local. Controlo Total.
+                    </h2>
+                    {/* Subtítulo: DM Sans */}
+                    <p className="mt-4 text-base font-sans leading-7 text-zinc-600">
+                        O SolarPilot não é apenas um dashboard de monitorização. É um cérebro local que toma decisões de energia em tempo real, maximizando a tua poupança.
+                    </p>
                 </div>
+
+                {/* Grid de Funcionalidades */}
+                <div className="mx-auto mt-16 max-w-2xl sm:mt-20 lg:mt-24 lg:max-w-none">
+                    <dl className="grid max-w-xl grid-cols-1 gap-x-8 gap-y-16 lg:max-w-none lg:grid-cols-3">
+
+                        <div className="flex flex-col">
+                            {/* Título de item: Plus Jakarta Sans 700 via CSS global */}
+                            <dt className="flex items-center gap-x-3 text-base text-zinc-900">
+                                <div className="flex h-10 w-10 flex-none items-center justify-center rounded-lg border border-zinc-200 bg-white shadow-sm">
+                                    <Plug className="h-5 w-5 text-zinc-500" />
+                                </div>
+                                Integração Universal
+                            </dt>
+                            <dd className="mt-4 flex flex-auto flex-col text-sm font-sans leading-7 text-zinc-600">
+                                <p className="flex-auto">
+                                    Compatível com inversores, baterias e carregadores EV das marcas principais através de protocolos locais. Sem dependência de clouds proprietárias, com resposta imediata.
+                                </p>
+                            </dd>
+                        </div>
+
+                        <div className="flex flex-col">
+                            <dt className="flex items-center gap-x-3 text-base text-zinc-900">
+                                <div className="flex h-10 w-10 flex-none items-center justify-center rounded-lg border border-zinc-200 bg-white shadow-sm">
+                                    <BrainCircuit className="h-5 w-5 text-zinc-500" />
+                                </div>
+                                Motor de Otimização
+                            </dt>
+                            <dd className="mt-4 flex flex-auto flex-col text-sm font-sans leading-7 text-zinc-600">
+                                <p className="flex-auto">
+                                    Algoritmos que cruzam o mercado ibérico (OMIE), previsão meteorológica local e histórico de consumo — decidindo o melhor uso da energia, hora a hora.
+                                </p>
+                            </dd>
+                        </div>
+
+                        <div className="flex flex-col">
+                            <dt className="flex items-center gap-x-3 text-base text-zinc-900">
+                                <div className="flex h-10 w-10 flex-none items-center justify-center rounded-lg border border-zinc-200 bg-white shadow-sm">
+                                    <ShieldCheck className="h-5 w-5 text-zinc-500" />
+                                </div>
+                                100% Local & Privado
+                            </dt>
+                            <dd className="mt-4 flex flex-auto flex-col text-sm font-sans leading-7 text-zinc-600">
+                                <p className="flex-auto">
+                                    Os teus dados de consumo nunca saem da tua rede. Todo o processamento e a tomada de decisão são executados num gateway local e seguro.
+                                </p>
+                            </dd>
+                        </div>
+
+                    </dl>
+                </div>
+
+                {/* Diagrama de Fluxo */}
+                <div className="mx-auto mt-24 max-w-4xl rounded-2xl border border-zinc-200 bg-zinc-50 p-8 sm:p-12 shadow-sm">
+                    <div className="mb-10 text-center">
+                        {/* H3: Plus Jakarta Sans 700 via CSS global */}
+                        <h3 className="text-xl text-zinc-900">Como tudo se interliga</h3>
+                        <p className="mt-2 text-sm font-sans text-zinc-500">
+                            O ciclo de otimização local no teu quadro elétrico.
+                        </p>
+                    </div>
+
+                    <div className="relative">
+                        <div className="absolute inset-0 flex items-center" aria-hidden="true">
+                            <div className="w-full border-t border-dashed border-zinc-300"></div>
+                        </div>
+
+                        <div className="relative flex justify-between">
+                            <div className="bg-zinc-50 px-2 sm:px-4">
+                                <div className="flex flex-col items-center gap-3">
+                                    <div className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full border border-zinc-200 bg-white shadow-sm">
+                                        <Zap className="h-6 w-6 text-zinc-400" />
+                                    </div>
+                                    <span className="text-xs font-sans font-semibold uppercase tracking-widest text-[hsl(32,95%,54%)]">Energia</span>
+                                </div>
+                            </div>
+
+                            <div className="bg-zinc-50 px-2 sm:px-4">
+                                <div className="flex flex-col items-center gap-3">
+                                    <div className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full border-2 border-[hsl(32,95%,54%)] bg-white shadow-md">
+                                        <Activity className="h-6 w-6 text-[hsl(32,95%,54%)]" />
+                                    </div>
+                                    <span className="text-xs font-sans font-semibold uppercase tracking-widest text-zinc-900">SolarPilot</span>
+                                </div>
+                            </div>
+
+                            <div className="bg-zinc-50 px-2 sm:px-4">
+                                <div className="flex flex-col items-center gap-3">
+                                    <div className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full border border-zinc-200 bg-white shadow-sm">
+                                        <BarChart className="h-6 w-6 text-zinc-400" />
+                                    </div>
+                                    <span className="text-xs font-sans font-semibold uppercase tracking-widest text-[hsl(32,95%,54%)]">Ação</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-3">
+                        <p className="text-sm font-sans leading-7 text-zinc-600 text-center sm:text-left">
+                            Recolhe dados dos inversores em tempo real, tarifas dinâmicas e condições solares.
+                        </p>
+                        <p className="text-sm font-sans leading-7 text-zinc-600 text-center">
+                            Simula cenários e toma as melhores decisões para reduzir o encargo e maximizar o lucro.
+                        </p>
+                        <p className="text-sm font-sans leading-7 text-zinc-600 text-center sm:text-right">
+                            Envia instruções imediatas às baterias e ao carregador EV, automatizando a tua gestão.
+                        </p>
+                    </div>
+                </div>
+
             </div>
         </section>
     );

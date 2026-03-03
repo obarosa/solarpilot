@@ -2,8 +2,14 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { AlertCircle, Battery, CarFront, ChevronDown, ChevronUp, LoaderCircle, PlayCircle, TrendingDown, TrendingUp, Zap } from "lucide-react";
-
+import {
+    Activity,
+    AlertCircle,
+    ChevronDown,
+    ChevronUp,
+    Loader2,
+    Play
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 type PlanHour = {
@@ -35,7 +41,54 @@ type ApiError = {
     detail?: string[];
 };
 
+type ReasonMeta = {
+    label: string;
+    detail: string;
+};
+
+type ExplanationBlock = {
+    windowLabel: string;
+    reasonCode: string;
+    label: string;
+    detail: string;
+};
+
 const API_BASE = (process.env.NEXT_PUBLIC_SOLARPILOT_API_BASE || "").trim().replace(/\/$/, "");
+
+const REASON_COPY: Record<string, ReasonMeta> = {
+    ev_deadline: {
+        label: "Carga do EV",
+        detail: "Carregar o veículo antes do deadline definido."
+    },
+    battery_discharge_peak: {
+        label: "Descarga da bateria",
+        detail: "Usar a bateria para reduzir custo nas horas mais caras."
+    },
+    grid_support: {
+        label: "Apoio da rede",
+        detail: "Importar da rede para cobrir o consumo quando não compensa descarregar a bateria."
+    },
+    idle: {
+        label: "Sem ação",
+        detail: "Manter o estado atual porque não existe uma ação melhor para esta hora."
+    },
+    battery_charge_solar: {
+        label: "Carga da bateria",
+        detail: "Armazenar excedente solar para usar mais tarde."
+    },
+    battery_charge_grid: {
+        label: "Carga da bateria pela rede",
+        detail: "Carregar a bateria a partir da rede numa janela economicamente favorável."
+    },
+    export_surplus: {
+        label: "Exportação de excedente",
+        detail: "Vender energia solar excedente à rede."
+    },
+    solar_peak: {
+        label: "Janela de pico solar",
+        detail: "Aproveitar a maior produção solar disponível."
+    },
+};
 
 export function DemoBlock() {
     const [loading, setLoading] = useState(false);
@@ -57,23 +110,19 @@ export function DemoBlock() {
         try {
             const response = await fetch(`${API_BASE}/scenario/3/optimize`, {
                 method: "GET",
-                headers: {
-                    Accept: "application/json",
-                },
+                headers: { Accept: "application/json" },
             });
 
             if (!response.ok) {
-                let message = "Não foi possível calcular a demo.";
-
+                let message = "Falha ao calcular o cenário.";
                 try {
                     const errorPayload = (await response.json()) as ApiError;
                     if (Array.isArray(errorPayload.detail) && typeof errorPayload.detail[0] === "string") {
                         message = errorPayload.detail[0];
                     }
                 } catch {
-                    message = "Não foi possível calcular a demo.";
+                    // fallthrough
                 }
-
                 setData(null);
                 setShowHourly(false);
                 setError(message);
@@ -93,214 +142,201 @@ export function DemoBlock() {
         } catch {
             setData(null);
             setShowHourly(false);
-            setError("Não foi possível ligar à API. Verifica se o serviço está ativo.");
+            setError("Erro de ligação à API. Verifica se o serviço está ativo.");
         } finally {
             setLoading(false);
         }
     }
 
-    const explanation = data?.explanation.length ? data.explanation : ["Sem explicação disponível para este cenário."];
+    const explanationBlocks = data ? data.explanation.map(parseExplanationBlock) : [];
 
     return (
-        <section id="demo" className="py-16 md:py-24 bg-white">
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.96 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    className="dark-glass-card rounded-[2.5rem] p-8 md:p-12 text-white relative overflow-hidden"
-                >
-                    <div className="absolute inset-0 opacity-20 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-[hsl(32,95%,54%)] via-slate-900 to-slate-900 z-0 pointer-events-none" />
+        <section id="demo" className="bg-zinc-50 py-24 sm:py-32">
+            <div className="mx-auto max-w-7xl px-6 lg:px-8">
+                <div className="mx-auto max-w-2xl text-center">
+                    <p className="text-xs font-sans font-semibold uppercase tracking-widest text-[hsl(32,95%,54%)]">
+                        Demo Interativa
+                    </p>
+                    <h2 className="mt-4 text-3xl text-zinc-900 sm:text-4xl">
+                        Vê o algoritmo em ação.
+                    </h2>
+                    <p className="mt-4 text-base font-sans leading-7 text-zinc-600">
+                        Simula um cenário real e descobre como o SolarPilot otimiza a triagem entre painéis, bateria e o veículo elétrico.
+                    </p>
+                </div>
 
-                    <div className="relative z-10">
-                        <div className="grid md:grid-cols-[0.95fr_1.05fr] gap-10 items-start">
-                            <div>
-                                <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-slate-300 mb-5">
-                                    <PlayCircle className="w-3.5 h-3.5 text-[hsl(32,95%,54%)]" />
-                                    Demo ao vivo
+                <div className="mx-auto mt-16 max-w-5xl">
+                    <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm"
+                    >
+                        <div className="grid grid-cols-1 lg:grid-cols-5">
+                            <div className="flex flex-col justify-between border-b border-zinc-200 bg-zinc-50 p-8 lg:col-span-2 lg:border-b-0 lg:border-r">
+                                <div>
+                                    <div className="mb-6 inline-flex items-center gap-2 rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold font-sans text-zinc-600 shadow-sm">
+                                        <Activity className="h-3.5 w-3.5 text-[hsl(32,95%,54%)]" />
+                                        Cenário 3 Pronto
+                                    </div>
+                                    <h4 className="text-xl text-zinc-900">Iniciar Simulação</h4>
+                                    <p className="mt-3 text-sm leading-6 text-zinc-600">
+                                        Esta demo executa o motor em tempo real utilizando os dados meteorológicos e as tarifas em vigor.
+                                    </p>
                                 </div>
 
-                                <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">
-                                    Vê o motor a decidir em tempo real.
-                                </h2>
-                                <p className="text-slate-400 text-lg leading-relaxed mb-8 max-w-lg">
-                                    Testa agora um cenário real do motor SolarPilot e vê a estratégia calculada para solar, bateria e veículo elétrico.
-                                </p>
-
-                                <div className="flex flex-col items-start gap-4">
+                                <div className="mt-10">
                                     <Button
                                         size="lg"
-                                        className="rounded-full px-6 shadow-md shadow-[hsl(32,95%,54%)]/15"
                                         onClick={handleRunDemo}
                                         disabled={loading}
+                                        className="w-full h-12 bg-zinc-900 text-white hover:bg-zinc-800"
                                     >
-                                        {loading ? (
-                                            <>
-                                                <LoaderCircle className="w-4 h-4 mr-2 animate-spin" />
-                                                A calcular...
-                                            </>
-                                        ) : (
-                                            "Testar demo"
-                                        )}
+                                        {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Play className="mr-2 h-4 w-4" />}
+                                        {loading ? "A calcular..." : "Executar Algoritmo"}
                                     </Button>
-
-                                    <p className="text-sm text-slate-500 max-w-md">
-                                        Demo baseada num cenário exemplo. Integrações reais e Edge device serão adicionados mais tarde.
-                                    </p>
-                                    <p className="text-xs text-slate-500/90 max-w-md leading-relaxed">
-                                        Se a landing estiver online, não uses localhost; aponta para um URL público da API.
-                                    </p>
+                                    {error && (
+                                        <div className="mt-4 flex items-start gap-2 text-sm text-red-600">
+                                            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                                            <span>{error}</span>
+                                        </div>
+                                    )}
                                 </div>
-
-                                {error && (
-                                    <div
-                                        className="mt-6 rounded-2xl border border-red-400/25 bg-red-500/10 px-4 py-3 text-sm text-red-100 flex items-start gap-3"
-                                        role="alert"
-                                        aria-live="polite"
-                                    >
-                                        <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-red-300" />
-                                        <span>{error}</span>
-                                    </div>
-                                )}
                             </div>
 
-                            <div className="min-w-0">
+                            <div className="p-8 lg:col-span-3">
                                 {data ? (
-                                    <div className="space-y-6">
-                                        <div className="grid grid-cols-2 xl:grid-cols-3 gap-3">
-                                            <KpiCard icon={TrendingDown} label="Custo total" value={`${formatNumber(data.total_cost_eur)} EUR`} accent="text-[hsl(32,95%,54%)]" />
-                                            <KpiCard icon={Zap} label="Importação total" value={`${formatNumber(data.total_import_kwh)} kWh`} accent="text-sky-300" />
-                                            <KpiCard icon={TrendingUp} label="Exportação total" value={`${formatNumber(data.total_export_kwh)} kWh`} accent="text-emerald-300" />
-                                            <KpiCard icon={Battery} label="Autoconsumo" value={formatPercent(data.self_consumption_ratio)} accent="text-white" />
-                                            <KpiCard icon={Battery} label="Ciclos bateria" value={formatNumber(data.battery_cycles_estimate)} accent="text-amber-300" />
-                                            <KpiCard icon={CarFront} label="Target EV" value={formatBool(data.ev_target_met)} accent={data.ev_target_met ? "text-emerald-300" : "text-red-300"} />
+                                    <div className="space-y-8">
+                                        <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
+                                            <Metric label="Custo Total" value={`${formatNumber(data.total_cost_eur)}€`} highlight />
+                                            <Metric label="Importação" value={`${formatNumber(data.total_import_kwh)} kWh`} />
+                                            <Metric label="Exportação" value={`${formatNumber(data.total_export_kwh)} kWh`} />
+                                            <Metric label="Autoconsumo" value={formatPercent(data.self_consumption_ratio)} />
+                                            <Metric label="Ciclos Bateria" value={formatNumber(data.battery_cycles_estimate)} />
+                                            <Metric label="Target EV" value={data.ev_target_met ? "Atingido" : "Falhou"} />
                                         </div>
 
-                                        <div className="rounded-2xl border border-white/10 bg-slate-800/70 p-5">
-                                            <h3 className="text-white text-lg font-bold mb-3">Explicação</h3>
-                                            <ul className="space-y-2 text-sm text-slate-300">
-                                                {explanation.map((item) => (
-                                                    <li key={item} className="flex items-start gap-3">
-                                                        <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[hsl(32,95%,54%)] shrink-0" />
-                                                        <span>{item}</span>
-                                                    </li>
-                                                ))}
-                                            </ul>
+                                        <div className="rounded-xl border border-zinc-100 bg-zinc-50 p-5">
+                                            <div className="flex items-center justify-between gap-4">
+                                                <div>
+                                                    <h5 className="text-sm text-zinc-900">Lógica de Otimização</h5>
+                                                    <p className="mt-1 text-xs font-sans text-zinc-500">
+                                                        Resumo técnico em linguagem legível, organizado por blocos horários.
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            {explanationBlocks.length ? (
+                                                <ul className="mt-4 space-y-3">
+                                                    {explanationBlocks.map((block, index) => (
+                                                        <li
+                                                            key={`${block.windowLabel}-${block.reasonCode}-${index}`}
+                                                            className="rounded-lg border border-zinc-200 bg-white p-4"
+                                                        >
+                                                            <div className="flex flex-wrap items-start justify-between gap-3">
+                                                                <div className="min-w-0">
+                                                                    <div className="flex flex-wrap items-center gap-2">
+                                                                        <span className="rounded-full bg-zinc-100 px-2.5 py-1 text-[11px] font-medium uppercase tracking-wide text-zinc-600">
+                                                                            {block.windowLabel}
+                                                                        </span>
+                                                                        <span className="text-sm font-medium text-zinc-900">{block.label}</span>
+                                                                    </div>
+                                                                    <p className="mt-2 text-sm leading-6 text-zinc-600">{block.detail}</p>
+                                                                </div>
+                                                                <code className="rounded-md bg-zinc-100 px-2 py-1 text-[11px] text-zinc-500">
+                                                                    {block.reasonCode}
+                                                                </code>
+                                                            </div>
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            ) : (
+                                                <div className="mt-4 rounded-lg border border-dashed border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-500">
+                                                    Sem justificação.
+                                                </div>
+                                            )}
                                         </div>
 
                                         <button
-                                            type="button"
-                                            onClick={() => setShowHourly((current) => !current)}
-                                            className="inline-flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-white transition-colors"
+                                            onClick={() => setShowHourly(!showHourly)}
+                                            className="flex items-center gap-2 text-sm font-medium text-zinc-500 hover:text-zinc-900 transition-colors"
                                         >
-                                            {showHourly ? (
-                                                <>
-                                                    <ChevronUp className="w-4 h-4" />
-                                                    Esconder detalhe por hora
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <ChevronDown className="w-4 h-4" />
-                                                    Ver detalhe por hora
-                                                </>
-                                            )}
+                                            {showHourly ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                                            {showHourly ? "Ocultar detalhe horário" : "Ver detalhe horário"}
                                         </button>
                                     </div>
                                 ) : (
-                                    <div className="rounded-[2rem] border border-white/10 bg-slate-800/60 p-6 md:p-7">
-                                        <div className="flex items-center gap-3 text-slate-300 mb-4">
-                                            <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center">
-                                                <Zap className="w-5 h-5 text-[hsl(32,95%,54%)]" />
-                                            </div>
-                                            <div>
-                                                <div className="text-sm font-medium text-slate-400">Motor pronto</div>
-                                                <div className="font-bold text-white">Cenário 3 disponível para teste</div>
-                                            </div>
-                                        </div>
-                                        <p className="text-sm leading-relaxed text-slate-400">
-                                            Corre a demo para veres os KPIs do plano, a explicação do motor e o detalhe horário calculado pela API.
-                                        </p>
+                                    <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-zinc-200 bg-zinc-50/50 p-8 text-center text-sm text-zinc-500">
+                                        Os resultados da otimização e KPIs do plano aparecerão aqui após a execução da demo.
                                     </div>
                                 )}
                             </div>
                         </div>
 
                         {data && showHourly && (
-                            <div className="mt-8 rounded-[2rem] border border-white/10 bg-slate-950/60 p-4 md:p-5">
-                                <div className="flex items-center justify-between gap-4 mb-4">
-                                    <div>
-                                        <h3 className="text-lg font-bold text-white">Detalhe por hora</h3>
-                                        <p className="text-sm text-slate-400">Resumo compacto das 24 horas do plano calculado.</p>
-                                    </div>
+                            <div className="border-t border-zinc-200 bg-zinc-50 p-0 sm:p-6 lg:p-8">
+                                <div className="mb-4 hidden sm:block">
+                                    <h5 className="text-sm text-zinc-900">Simulação Horária</h5>
+                                    <p className="text-xs font-sans text-zinc-500">Plano gerado de hora a hora para o cenário teste.</p>
                                 </div>
-
-                                <div className="overflow-x-auto">
-                                    <table className="min-w-full text-left text-xs text-slate-300">
-                                        <thead className="text-slate-400 uppercase tracking-[0.18em]">
-                                            <tr className="border-b border-white/10">
-                                                <th className="py-3 pr-4 font-medium">hr</th>
-                                                <th className="py-3 pr-4 font-medium">solar</th>
-                                                <th className="py-3 pr-4 font-medium">load</th>
-                                                <th className="py-3 pr-4 font-medium">ev</th>
-                                                <th className="py-3 pr-4 font-medium">bat+</th>
-                                                <th className="py-3 pr-4 font-medium">bat-</th>
-                                                <th className="py-3 pr-4 font-medium">grid+</th>
-                                                <th className="py-3 pr-4 font-medium">grid-</th>
-                                                <th className="py-3 pr-4 font-medium">soc bat</th>
-                                                <th className="py-3 pr-4 font-medium">soc ev</th>
-                                                <th className="py-3 font-medium">reason</th>
+                                <div className="overflow-x-auto sm:rounded-lg sm:border sm:border-zinc-200 bg-white">
+                                    <table className="w-full text-left text-xs whitespace-nowrap text-zinc-600">
+                                        <thead className="border-b border-zinc-200 bg-zinc-50 font-medium text-zinc-900">
+                                            <tr>
+                                                <th className="px-4 py-3">Hora</th>
+                                                <th className="py-3 px-3">Solar</th>
+                                                <th className="py-3 px-3">Consumo</th>
+                                                <th className="py-3 px-3">EV</th>
+                                                <th className="py-3 px-3">Rede (+ / -)</th>
+                                                <th className="py-3 px-3">Bateria (- / +)</th>
+                                                <th className="py-3 px-4">Motivo</th>
                                             </tr>
                                         </thead>
-                                        <tbody>
-                                            {data.hours.map((hour) => (
-                                                <tr key={hour.hour} className="border-b border-white/5 last:border-b-0">
-                                                    <td className="py-3 pr-4 text-white font-medium">{String(hour.hour).padStart(2, "0")}</td>
-                                                    <td className="py-3 pr-4">{formatNumber(hour.solar_kwh, 1)}</td>
-                                                    <td className="py-3 pr-4">{formatNumber(hour.load_kwh, 1)}</td>
-                                                    <td className="py-3 pr-4">{formatNumber(hour.ev_charge_kwh, 1)}</td>
-                                                    <td className="py-3 pr-4">{formatNumber(hour.battery_charge_kwh, 1)}</td>
-                                                    <td className="py-3 pr-4">{formatNumber(hour.battery_discharge_kwh, 1)}</td>
-                                                    <td className="py-3 pr-4">{formatNumber(hour.grid_import_kwh, 1)}</td>
-                                                    <td className="py-3 pr-4">{formatNumber(hour.grid_export_kwh, 1)}</td>
-                                                    <td className="py-3 pr-4">{formatNumber(hour.battery_soc_end_kwh, 1)}</td>
-                                                    <td className="py-3 pr-4">{formatNumber(hour.ev_soc_end_kwh, 1)}</td>
-                                                    <td className="py-3 whitespace-nowrap">
-                                                        <span className="inline-flex rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] text-slate-200">
-                                                            {hour.reason}
-                                                        </span>
-                                                    </td>
-                                                </tr>
-                                            ))}
+                                        <tbody className="divide-y divide-zinc-100">
+                                            {data.hours.map((hour) => {
+                                                const meta = getReasonMeta(hour.reason);
+
+                                                return (
+                                                    <tr key={hour.hour}>
+                                                        <td className="px-4 py-3 font-medium text-zinc-900">{formatHour(hour.hour)}</td>
+                                                        <td className="px-3 py-3">{formatNumber(hour.solar_kwh, 1)}</td>
+                                                        <td className="px-3 py-3">{formatNumber(hour.load_kwh, 1)}</td>
+                                                        <td className="px-3 py-3">{formatNumber(hour.ev_charge_kwh, 1)}</td>
+                                                        <td className="px-3 py-3">
+                                                            {formatNumber(hour.grid_import_kwh, 1)} / {formatNumber(hour.grid_export_kwh, 1)}
+                                                        </td>
+                                                        <td className="px-3 py-3">
+                                                            {formatNumber(hour.battery_discharge_kwh, 1)} / {formatNumber(hour.battery_charge_kwh, 1)}
+                                                        </td>
+                                                        <td className="px-4 py-3">
+                                                            <div className="flex flex-col gap-1">
+                                                                <span className="text-xs font-medium text-zinc-900">{meta.label}</span>
+                                                                <span className="text-[11px] leading-5 text-zinc-500">{meta.detail}</span>
+                                                                <code className="text-[11px] text-zinc-400">{hour.reason}</code>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })}
                                         </tbody>
                                     </table>
                                 </div>
                             </div>
                         )}
-                    </div>
-                </motion.div>
+                    </motion.div>
+                </div>
             </div>
         </section>
     );
 }
 
-function KpiCard({
-    icon: Icon,
-    label,
-    value,
-    accent,
-}: {
-    icon: typeof TrendingDown;
-    label: string;
-    value: string;
-    accent: string;
-}) {
+function Metric({ label, value, highlight = false }: { label: string; value: string; highlight?: boolean }) {
     return (
-        <div className="rounded-2xl border border-white/10 bg-slate-800/70 p-4">
-            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-slate-400 mb-3">
-                <Icon className={`w-3.5 h-3.5 ${accent}`} />
-                <span>{label}</span>
+        <div>
+            <div className="mb-1 text-xs font-medium text-zinc-500">{label}</div>
+            <div className={`text-xl font-semibold tracking-tight ${highlight ? "text-[hsl(32,95%,54%)]" : "text-zinc-900"}`}>
+                {value}
             </div>
-            <div className={`text-lg font-bold ${accent}`}>{value}</div>
         </div>
     );
 }
@@ -313,15 +349,61 @@ function formatPercent(value: number) {
     return `${(value * 100).toFixed(1)}%`;
 }
 
-function formatBool(value: boolean) {
-    return value ? "Sim" : "Não";
+function formatHour(hour: number) {
+    return `${String(hour).padStart(2, "0")}:00`;
+}
+
+function formatHourWindow(startHour: number, endHour: number) {
+    return `${formatHour(startHour)}-${String(endHour).padStart(2, "0")}:59`;
+}
+
+function getReasonMeta(reason: string): ReasonMeta {
+    return REASON_COPY[reason] ?? {
+        label: reason.replaceAll("_", " "),
+        detail: "Ação calculada pelo motor para esta janela horária."
+    };
+}
+
+function parseExplanationBlock(raw: string): ExplanationBlock {
+    const rangeMatch = raw.match(/^hours?\s+(\d+)-(\d+):\s*([a-z_]+)$/i);
+    if (rangeMatch) {
+        const startHour = Number(rangeMatch[1]);
+        const endHour = Number(rangeMatch[2]);
+        const reasonCode = rangeMatch[3];
+        const meta = getReasonMeta(reasonCode);
+
+        return {
+            windowLabel: formatHourWindow(startHour, endHour),
+            reasonCode,
+            label: meta.label,
+            detail: meta.detail,
+        };
+    }
+
+    const singleMatch = raw.match(/^hour\s+(\d+):\s*([a-z_]+)$/i);
+    if (singleMatch) {
+        const hour = Number(singleMatch[1]);
+        const reasonCode = singleMatch[2];
+        const meta = getReasonMeta(reasonCode);
+
+        return {
+            windowLabel: formatHourWindow(hour, hour),
+            reasonCode,
+            label: meta.label,
+            detail: meta.detail,
+        };
+    }
+
+    return {
+        windowLabel: "Bloco horário",
+        reasonCode: "n/a",
+        label: "Explicação do motor",
+        detail: raw,
+    };
 }
 
 function isPlanResponse(value: unknown): value is PlanResponse {
-    if (!value || typeof value !== "object") {
-        return false;
-    }
-
+    if (!value || typeof value !== "object") return false;
     const candidate = value as Partial<PlanResponse>;
     return (
         Array.isArray(candidate.hours) &&

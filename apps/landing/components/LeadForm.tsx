@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { motion } from "framer-motion";
-import { Loader2, CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Loader2, Mail } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,192 +46,161 @@ export function LeadForm() {
         try {
             const existing = JSON.parse(localStorage.getItem("solarpilot_leads") || "[]");
             existing.push({
-                name: values.name,
-                email: values.email,
+                ...values,
                 hasBattery: values.hasBattery === "true",
                 hasEV: values.hasEV === "true",
-                tariff: values.tariff,
                 submittedAt: new Date().toISOString(),
             });
             localStorage.setItem("solarpilot_leads", JSON.stringify(existing));
         } catch (e) {
-            console.error("Failed to save lead to localStorage", e);
+            console.error("Failed to save lead", e);
         }
         setTimeout(() => {
             setIsLoading(false);
             setSubmitted(true);
-        }, 800);
+        }, 600);
     }
 
+    const optionClass = "flex flex-1 items-center justify-center gap-3 rounded-xl border bg-white px-4 py-3 text-sm font-medium transition-colors hover:bg-zinc-50 cursor-pointer";
+    const selectedClass = "border-[hsl(32,95%,54%)] bg-[hsl(32,95%,54%)]/5 text-zinc-900";
+    const defaultClass = "border-zinc-200 text-zinc-600";
+
     return (
-        <section id="acesso-antecipado" className="py-24 bg-white relative">
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section id="acesso-antecipado" className="bg-white py-24 sm:py-32">
+            <div className="mx-auto max-w-4xl px-6 lg:px-8">
                 <motion.div
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 10 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    className="bg-slate-900 rounded-[2.5rem] p-8 md:p-14 text-white shadow-2xl overflow-hidden relative"
+                    className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xl"
                 >
-                    {/* decorative glow */}
-                    <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-[hsl(32,95%,54%)]/20 via-transparent to-transparent opacity-50 z-0" />
-
-                    <div className="relative z-10">
-                        <div className="text-center mb-10">
-                            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">Fase Beta Privada</h2>
-                            <p className="text-slate-400 text-base md:text-lg max-w-xl mx-auto">
-                                O acesso ao SolarPilot está atualmente limitado. Deixa o teu email para entrares na lista de espera.
+                    <div className="border-b border-zinc-200 bg-zinc-50 px-8 py-10 sm:px-12 sm:py-12">
+                        <div className="max-w-2xl">
+                            <h2 className="text-3xl text-zinc-900 sm:text-4xl">
+                                Acesso Antecipado
+                            </h2>
+                            <p className="mt-4 text-base font-sans leading-7 text-zinc-600">
+                                O acesso ao SolarPilot é exclusivo e limitado durante a fase beta. Preenche os teus dados para entrares na lista de espera prioritária.
                             </p>
                         </div>
+                    </div>
 
+                    <div className="px-8 py-10 sm:px-12 sm:py-12">
                         {submitted ? (
                             <motion.div
-                                initial={{ scale: 0.9, opacity: 0 }}
+                                initial={{ scale: 0.98, opacity: 0 }}
                                 animate={{ scale: 1, opacity: 1 }}
-                                className="bg-white/10 rounded-3xl p-10 text-center border border-white/20 backdrop-blur-md"
+                                className="rounded-xl border border-zinc-100 bg-zinc-50 p-8 text-center"
                             >
-                                <div className="w-20 h-20 bg-green-500/20 text-green-400 rounded-full flex items-center justify-center mx-auto mb-6">
-                                    <CheckCircle2 className="w-10 h-10" />
+                                <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[hsl(32,95%,54%)]/10 text-[hsl(32,95%,54%)]">
+                                    <CheckCircle2 className="h-7 w-7" />
                                 </div>
-                                <h3 className="text-2xl font-bold mb-2">Obrigado! Inscrição recebida.</h3>
-                                <p className="text-slate-300">
-                                    Vamos contactar-te através do email fornecido mal a beta fique disponível para o teu perfil de equipamento.
+                                <h3 className="text-xl text-zinc-900">Inscrição Confirmada</h3>
+                                <p className="mt-3 text-sm font-sans leading-7 text-zinc-600">
+                                    Obrigado pelo interesse. Entraremos em contacto assim que houver disponibilidade para o teu perfil de equipamento.
                                 </p>
                             </motion.div>
                         ) : (
-                            <form
-                                onSubmit={handleSubmit(onSubmit)}
-                                className="space-y-8 bg-white/5 p-8 rounded-3xl border border-white/10 backdrop-blur-sm"
-                            >
-                                <div className="grid md:grid-cols-2 gap-6">
-                                    {/* Name */}
+                            <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+                                <div className="grid gap-6 sm:grid-cols-2">
                                     <div className="space-y-2">
-                                        <label className="text-sm font-medium text-slate-300">Nome (Opcional)</label>
+                                        <label className="text-sm font-sans font-medium text-zinc-900">Nome <span className="text-zinc-400 font-normal">(Opcional)</span></label>
                                         <Input
-                                            placeholder="Como te chamas?"
-                                            className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-12"
-                                            style={{ borderColor: "rgb(51,65,85)", background: "rgba(30,41,59,0.5)" }}
+                                            placeholder="Primeiro nome"
+                                            className="h-11 font-sans rounded-lg border-zinc-200 bg-white text-zinc-900 placeholder:text-zinc-400 focus-visible:ring-1 focus-visible:ring-[hsl(32,95%,54%)]"
                                             {...register("name")}
                                         />
                                     </div>
 
-                                    {/* Email */}
                                     <div className="space-y-2">
-                                        <label className="text-sm font-medium text-slate-300">
-                                            Email <span className="text-[hsl(32,95%,54%)]">*</span>
-                                        </label>
-                                        <Input
-                                            placeholder="O teu melhor email"
-                                            className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-12"
-                                            style={{ borderColor: "rgb(51,65,85)", background: "rgba(30,41,59,0.5)" }}
-                                            {...register("email")}
-                                        />
-                                        {errors.email && (
-                                            <p className="text-xs text-red-400">{errors.email.message}</p>
-                                        )}
+                                        <label className="text-sm font-sans font-medium text-zinc-900">Email Trabalhador <span className="text-[hsl(32,95%,54%)]">*</span></label>
+                                        <div className="relative">
+                                            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
+                                            <Input
+                                                placeholder="nome@exemplo.com"
+                                                className="h-11 font-sans pl-10 rounded-lg border-zinc-200 bg-white text-zinc-900 placeholder:text-zinc-400 focus-visible:ring-1 focus-visible:ring-[hsl(32,95%,54%)]"
+                                                {...register("email")}
+                                            />
+                                        </div>
+                                        {errors.email && <p className="text-xs font-sans text-red-500">{errors.email.message}</p>}
                                     </div>
                                 </div>
 
-                                <div className="grid md:grid-cols-2 gap-8 pt-4">
-                                    {/* Has Battery */}
+                                <div className="border-t border-zinc-100 pt-8 grid gap-8 sm:grid-cols-2">
                                     <div className="space-y-3">
-                                        <label className="text-sm font-medium text-slate-300">Tens bateria solar?</label>
-                                        <RadioGroup
-                                            value={hasBatteryVal}
-                                            onValueChange={(v) => setValue("hasBattery", v)}
-                                            className="flex gap-4"
-                                        >
+                                        <label className="text-sm font-sans font-medium text-zinc-900">Tens bateria solar?</label>
+                                        <RadioGroup value={hasBatteryVal} onValueChange={(v) => setValue("hasBattery", v)} className="flex gap-3 font-sans">
                                             <div
-                                                className="flex items-center space-x-3 bg-slate-800/50 border border-slate-700 p-4 rounded-xl flex-1 cursor-pointer hover:border-slate-500 transition-colors"
-                                                style={{ borderColor: "rgb(51,65,85)", background: "rgba(30,41,59,0.5)" }}
                                                 onClick={() => setValue("hasBattery", "true")}
+                                                className={`${optionClass} ${hasBatteryVal === "true" ? selectedClass : defaultClass}`}
                                             >
-                                                <RadioGroupItem value="true" />
-                                                <label className="font-normal text-white cursor-pointer w-full">Sim</label>
+                                                <RadioGroupItem value="true" className="sr-only" /> Sim
                                             </div>
                                             <div
-                                                className="flex items-center space-x-3 bg-slate-800/50 border border-slate-700 p-4 rounded-xl flex-1 cursor-pointer hover:border-slate-500 transition-colors"
-                                                style={{ borderColor: "rgb(51,65,85)", background: "rgba(30,41,59,0.5)" }}
                                                 onClick={() => setValue("hasBattery", "false")}
+                                                className={`${optionClass} ${hasBatteryVal === "false" ? selectedClass : defaultClass}`}
                                             >
-                                                <RadioGroupItem value="false" />
-                                                <label className="font-normal text-white cursor-pointer w-full">Não</label>
+                                                <RadioGroupItem value="false" className="sr-only" /> Não
                                             </div>
                                         </RadioGroup>
-                                        {errors.hasBattery && (
-                                            <p className="text-xs text-red-400">{errors.hasBattery.message}</p>
-                                        )}
+                                        {errors.hasBattery && <p className="text-xs font-sans text-red-500">{errors.hasBattery.message}</p>}
                                     </div>
 
-                                    {/* Has EV */}
                                     <div className="space-y-3">
-                                        <label className="text-sm font-medium text-slate-300">Tens carro elétrico?</label>
-                                        <RadioGroup
-                                            value={hasEVVal}
-                                            onValueChange={(v) => setValue("hasEV", v)}
-                                            className="flex gap-4"
-                                        >
+                                        <label className="text-sm font-sans font-medium text-zinc-900">Tens veículo elétrico?</label>
+                                        <RadioGroup value={hasEVVal} onValueChange={(v) => setValue("hasEV", v)} className="flex gap-3 font-sans">
                                             <div
-                                                className="flex items-center space-x-3 bg-slate-800/50 border border-slate-700 p-4 rounded-xl flex-1 cursor-pointer hover:border-slate-500 transition-colors"
-                                                style={{ borderColor: "rgb(51,65,85)", background: "rgba(30,41,59,0.5)" }}
                                                 onClick={() => setValue("hasEV", "true")}
+                                                className={`${optionClass} ${hasEVVal === "true" ? selectedClass : defaultClass}`}
                                             >
-                                                <RadioGroupItem value="true" />
-                                                <label className="font-normal text-white cursor-pointer w-full">Sim</label>
+                                                <RadioGroupItem value="true" className="sr-only" /> Sim
                                             </div>
                                             <div
-                                                className="flex items-center space-x-3 bg-slate-800/50 border border-slate-700 p-4 rounded-xl flex-1 cursor-pointer hover:border-slate-500 transition-colors"
-                                                style={{ borderColor: "rgb(51,65,85)", background: "rgba(30,41,59,0.5)" }}
                                                 onClick={() => setValue("hasEV", "false")}
+                                                className={`${optionClass} ${hasEVVal === "false" ? selectedClass : defaultClass}`}
                                             >
-                                                <RadioGroupItem value="false" />
-                                                <label className="font-normal text-white cursor-pointer w-full">Não</label>
+                                                <RadioGroupItem value="false" className="sr-only" /> Não
                                             </div>
                                         </RadioGroup>
-                                        {errors.hasEV && (
-                                            <p className="text-xs text-red-400">{errors.hasEV.message}</p>
-                                        )}
+                                        {errors.hasEV && <p className="text-xs font-sans text-red-500">{errors.hasEV.message}</p>}
                                     </div>
                                 </div>
 
-                                {/* Tariff */}
                                 <div className="space-y-2">
-                                    <label className="text-sm font-medium text-slate-300">Qual é o teu tipo de tarifa de eletricidade?</label>
+                                    <label className="text-sm font-sans font-medium text-zinc-900">Qual é o teu tipo de tarifa de eletricidade?</label>
                                     <Select onValueChange={(v) => setValue("tariff", v)} defaultValue={tariffVal}>
-                                        <SelectTrigger
-                                            className="h-12 text-white"
-                                            style={{ borderColor: "rgb(51,65,85)", background: "rgba(30,41,59,0.5)" }}
-                                        >
-                                            <SelectValue placeholder="Seleciona uma opção" />
+                                        <SelectTrigger className="h-11 font-sans rounded-lg border-zinc-200 bg-white text-zinc-900 focus:ring-1 focus:ring-[hsl(32,95%,54%)]">
+                                            <SelectValue placeholder="Seleciona o teu plano atual" />
                                         </SelectTrigger>
-                                        <SelectContent className="bg-slate-800 border-slate-700 text-white" style={{ background: "rgb(30,41,59)", borderColor: "rgb(51,65,85)" }}>
-                                            <SelectItem value="Fixa" className="hover:bg-slate-700">Tarifa Fixa (Simples)</SelectItem>
-                                            <SelectItem value="Bi-horária" className="hover:bg-slate-700">Bi-horária / Tri-horária</SelectItem>
-                                            <SelectItem value="Indexada" className="hover:bg-slate-700">Indexada (Preço do mercado OMIE)</SelectItem>
-                                            <SelectItem value="Não sei" className="hover:bg-slate-700">Não tenho a certeza</SelectItem>
+                                        <SelectContent className="rounded-xl font-sans border-zinc-100 bg-white text-zinc-900 shadow-xl">
+                                            <SelectItem value="Fixa" className="focus:bg-zinc-50">Tarifa Fixa Simples</SelectItem>
+                                            <SelectItem value="Bi-horária" className="focus:bg-zinc-50">Tarifa Bi-horária / Tri-horária</SelectItem>
+                                            <SelectItem value="Indexada" className="focus:bg-zinc-50">Tarifa Indexada (OMIE)</SelectItem>
+                                            <SelectItem value="Não sei" className="focus:bg-zinc-50">Não tenho a certeza</SelectItem>
                                         </SelectContent>
                                     </Select>
-                                    {errors.tariff && (
-                                        <p className="text-xs text-red-400">{errors.tariff.message}</p>
-                                    )}
+                                    {errors.tariff && <p className="text-xs font-sans text-red-500">{errors.tariff.message}</p>}
                                 </div>
 
-                                <Button
-                                    type="submit"
-                                    disabled={isLoading}
-                                    className="w-full h-14 text-lg rounded-xl font-bold shadow-lg transition-all"
-                                >
-                                    {isLoading ? (
-                                        <>
-                                            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                                            A submeter...
-                                        </>
-                                    ) : (
-                                        "Quero acesso antecipado"
-                                    )}
-                                </Button>
-                                <p className="text-center text-slate-500 text-sm mt-4">
-                                    Sem compromisso. Cancelamento a qualquer momento.
-                                </p>
+                                <div className="pt-4">
+                                    <Button
+                                        type="submit"
+                                        disabled={isLoading}
+                                        className="h-12 w-full font-sans rounded-lg bg-zinc-900 text-sm font-medium text-white hover:bg-zinc-800"
+                                    >
+                                        {isLoading ? (
+                                            <>
+                                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                A submeter...
+                                            </>
+                                        ) : (
+                                            "Entrar na Lista de Espera"
+                                        )}
+                                    </Button>
+                                    <p className="mt-4 text-center font-sans text-xs text-zinc-500">
+                                        Os teus dados são confidenciais. Podes cancelar a qualquer momento.
+                                    </p>
+                                </div>
                             </form>
                         )}
                     </div>
