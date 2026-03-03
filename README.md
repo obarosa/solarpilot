@@ -1,47 +1,104 @@
-# SolarPilot ⚡️
+# SolarPilot
 
-SolarPilot is a deterministic energy planning stack for homes with **solar**, a **home battery**, and optionally an **electric vehicle (EV)**.  
-This monorepo includes:
+SolarPilot is an energy optimization stack for homes with solar generation, a home battery, and optionally an electric vehicle.
 
-- **Core** (Python): optimization engine + simulator (deterministic, testable)
-- **API** (FastAPI): thin HTTP wrapper around the core
-- **Landing** (Next.js): product site with a **live demo** calling the API
+This monorepo contains:
 
-> **Status:** v0.1 (portfolio / MVP) — deterministic model, no auth, no DB, no real device integrations yet.
-
----
-
-## What SolarPilot produces
-
-Given hourly profiles (solar, load, prices) + optional battery/EV config, it outputs:
-
-- A 24-hour **plan** (grid import/export, battery charge/discharge, EV charging)
-- **KPIs**: total cost, self-consumption ratio, battery cycles estimate, EV target met
-- **Explainability**: a closed-vocabulary hourly `reason` + aggregated explanation blocks
-
----
+- `packages/core`: deterministic optimization engine and simulator
+- `apps/api`: FastAPI wrapper around the core
+- `apps/landing`: Next.js landing page with a live demo
 
 ## Architecture
 
-`packages/core` → `apps/api` → `apps/landing`
+`packages/core` -> `apps/api` -> `apps/landing`
 
-- **Core** computes the plan (`optimize_day`)
-- **API** exposes endpoints like `/scenario/3/optimize`
-- **Landing** calls the API with `fetch` and renders KPIs + the hourly table
+- The Core computes a 24-hour plan with costs, flows, KPIs, and explanations.
+- The API exposes that plan over HTTP.
+- The Landing calls the API directly from the browser and renders the live demo.
 
----
-
-## Repository structure
+## Repository Structure
 
 ```text
 solarpilot/
   apps/
-    landing/      # Next.js landing + live demo UI
-    api/          # FastAPI service exposing the core
+    landing/
+    api/
   packages/
-    core/         # Python deterministic optimization engine
+    core/
   docs/
     screenshots/
   README.md
   LICENSE
   .gitignore
+```
+
+## Local Development
+
+### Core
+
+Run these commands from the monorepo root:
+
+```bash
+cd packages/core
+python3 -m venv .venv
+source .venv/bin/activate
+python -m ensurepip --upgrade
+python -m pip install --upgrade pip setuptools wheel
+python -m pip install -e ".[dev]"
+pytest
+python -m cli.main run --scenario 3 --print-hourly
+```
+
+If `venv` is missing `pip` on some macOS installs, run `python -m ensurepip --upgrade`.
+
+### API
+
+```bash
+cd apps/api
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip setuptools wheel
+python -m pip install -e ../../packages/core
+python -m pip install -e .
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+### Landing
+
+```bash
+cd apps/landing
+cp .env.example .env.local
+npm install
+npm run dev
+```
+
+The landing expects `NEXT_PUBLIC_SOLARPILOT_API_BASE` to point to the running API, for example `http://127.0.0.1:8000`.
+
+## Main API Endpoints
+
+- `GET /health`
+- `GET /scenarios`
+- `GET /scenario/{id}/optimize`
+- `POST /optimize`
+
+## Optional Deploy Notes
+
+- Landing: Vercel
+- API: Render or another Python host
+- Core: packaged and installed as a dependency of the API
+
+## v0.1 Limitations
+
+- deterministic simplified optimization model
+- no authentication
+- no database
+- no hardware integrations
+- no cloud orchestration
+- no machine learning
+
+## Short Roadmap
+
+- richer scenarios and input profiles
+- real tariff and device integrations
+- cloud orchestration around the core
+- edge runtime for local and offline decisions

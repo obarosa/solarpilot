@@ -39,9 +39,14 @@ Dentro do monorepo, este pacote vive em `packages/core`:
 Corre estes comandos a partir de `packages/core`:
 
 ```bash
-python3 -m pip install -e .
-python3 -m pip install -e ".[dev]"
+python3 -m venv .venv
+source .venv/bin/activate
+python -m ensurepip --upgrade
+python -m pip install --upgrade pip setuptools wheel
+python -m pip install -e ".[dev]"
 ```
+
+Se o `venv` vier sem `pip` em algumas instalacoes de macOS, corre `python -m ensurepip --upgrade`.
 
 ## Correr o CLI
 
@@ -62,7 +67,7 @@ O output inclui:
 pytest
 ```
 
-Os testes cobrem regras base do contrato, comportamento do otimizador e dois cenarios completos end-to-end. O repositorio expoe um comando `pytest` local para ambientes offline onde o pacote externo `pytest` nao esta disponivel.
+Os testes cobrem regras base do contrato, comportamento do otimizador e dois cenarios completos end-to-end.
 
 ## Modelo v0.1
 
